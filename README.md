@@ -29,8 +29,35 @@ Windows laptop (host)
 
 Each exercise is a short write-up of what I ran, what the alerts looked like, how I investigated and what I learned.
 
-- [ ] Exercise 01: Brute-force logins against the Windows endpoint, with alert investigation and a custom Wazuh rule (planned)
-- [ ] Exercise 02: 
+
+- [x] Exercise 01: Brute-force logins against the Windows endpoint, with alert investigation
+  - Hydra/xfreerdp RDP brute-force from Kali against `labtarget` account on Windows
+  - Detected in Wazuh: repeated failed logons (rule 60122, Event ID 4625), multiple attack-spike bursts (up to 6,144 failures in one run)
+  - Bonus finding: Windows account lockout policy triggered as a real defensive control
+  - Verified real credentials manually via xfreerdp; disabled lockout threshold (`net accounts /lockoutthreshold:0`) for repeatable testing
+  - Wireshark analysis: observed full TCP/TLS handshakes per attempt, RDP cookie leaking username (`mstshash=labtarget`) pre-encryption, retransmissions under load, confirming network-level traffic alone can't distinguish failed vs. successful logins (host-based detection required)
+
+- [x] Exercise 02: Sysmon for enhanced endpoint visibility
+  - Installed Sysmon with SwiftOnSecurity's community config on the Windows VM
+  - Configured Wazuh agent (`ossec.conf`) to ingest the `Microsoft-Windows-Sysmon/Operational` log channel
+  - Confirmed rich process-level detail (full command lines, parent processes, file hashes) vs. plain Windows Security log
+  - Investigated real MITRE ATT&CK-mapped alerts: "Application Shimming" (T1546.011) and "Ingress Tool Transfer" (T1105, DLL dropped via Edge), both verified as false positives through process/parent-path analysis
+  - Correctly detected manual recon commands (`whoami`, `ipconfig`) as "Discovery activity executed"
+  - Dashboard confirmed multiple distinct MITRE techniques captured: Brute Force, Account Access Removal, Ingress Tool Transfer, Discovery
+
+- [ ] Exercise 03: pfSense network-layer firewall (in progress)
+  - pfSense 2.9.2 installed in VirtualBox; WAN interface configured (Bridged)
+  - Next: add LAN interface (Host-only), isolate Kali onto a separate network segment so pfSense genuinely sits between Kali and the Windows target, then test blocking Kali's IP and compare pfSense firewall logs against Wazuh host-side detection
+
+- [ ] Exercise 04: Second attack type for variety (nmap scan detection, or an initial Atomic Red Team test)
+
+- [ ] Exercise 05: Suricata network intrusion detection, layered with pfSense
+
+- [ ] Exercise 06: Atomic Red Team mapped to MITRE ATT&CK
+
+- [ ] Exercise 07: "Noisy day" exercise — mixing normal activity with a hidden attack
+
+- [ ] Capstone: Formal incident report tying one or more exercises together (summary, timeline, IOCs, impact, remediation, lessons learned)
 
 ## Setup guides
 
