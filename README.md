@@ -21,7 +21,7 @@ Windows laptop (host)
 | Wazuh server and dashboard (Ubuntu VM, VirtualBox) | SIEM: log collection, alerting, dashboards | Built |
 | Wazuh agent on Windows endpoint | Sends endpoint logs and events to the SIEM | Built |
 | Wireshark | Network traffic capture and analysis | Installed |
-| pfSense | Lab firewall, with its logs reviewed in Wazuh | In progress |
+| pfSense | Lab firewall, with its logs reviewed in Wazuh | Built |
 | Windows Defender and Wazuh active response | Endpoint protection testing | In progress |
 | Attack simulation and custom detection rule | Practise detection and investigation | Planned |
 
